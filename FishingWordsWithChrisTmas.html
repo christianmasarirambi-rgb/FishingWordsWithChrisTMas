@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FishingWordsWithChrisTmas</title>
+<style>
+  :root{--ocean1:#075bd8;--ocean2:#003c9e;--sand:#d89b7d;--deep:#062b68;--button:#ff4b22;--blue:#0769ff;--green:#38d267;--yellow:#f5dc38}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#07172f;color:#fff}
+  .setup,.game{min-height:100vh;width:100%}
+  .setup{background:#f5f6f8;color:#222;padding:28px}
+  .setup-card{max-width:920px;margin:auto;background:white;border-radius:18px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+  h1{text-align:center;color:#1260c4;margin:10px 0 18px;font-size:42px}
+  textarea{width:100%;height:220px;font-size:22px;padding:14px;border:2px solid #bbb;border-radius:12px;resize:vertical;font-family:"Courier New",monospace}
+  .setup-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+  label{font-weight:bold;font-size:20px;display:block;margin-bottom:6px}
+  select,input{width:100%;font-size:22px;padding:12px;border:2px solid #bbb;border-radius:10px}
+  .btn{border:0;border-radius:12px;padding:18px 24px;color:white;font-size:24px;font-weight:bold;cursor:pointer;margin-top:10px;width:100%}
+  .start{background:var(--button)} .link{background:var(--blue)}
+  .small-note{font-size:14px;color:#666;text-align:center;margin-top:12px}
+  .game{display:none;background:linear-gradient(var(--deep) 0 16%,var(--ocean1) 16%,var(--ocean2) 76%,var(--sand) 76% 88%,#111 88%);overflow:hidden;position:relative}
+  .topbar{position:absolute;top:0;left:0;right:0;height:16vh;background:rgba(0,42,100,.65);padding:15px;display:flex;gap:12px;align-items:flex-start}
+  .title{position:absolute;top:10px;left:0;right:0;text-align:center;color:#ffe04d;font-size:34px;font-weight:900;letter-spacing:3px;text-shadow:2px 2px 0 #194c9b}
+  .credit{position:absolute;top:52px;left:0;right:0;text-align:center;font-size:14px;opacity:.85}
+  .team{margin-top:58px;width:120px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px;text-align:center;font-weight:bold}
+  .team.active{outline:3px solid rgba(255,255,255,.7)}
+  .score{font-size:34px;margin:4px 0}
+  .scorebtn{border:none;border-radius:50%;width:28px;height:28px;font-weight:bold;margin:0 4px;cursor:pointer}
+  .timerCircle{position:absolute;top:75px;right:28px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.85);color:#0b4090;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold}
+  .ocean{position:absolute;top:16vh;bottom:12vh;left:0;right:0;overflow:hidden}
+  .word{position:absolute;background:#f6f8ff;color:#22354b;padding:18px 34px;border-radius:40px;font-size:34px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.15);cursor:grab;user-select:none;touch-action:none}
+  .word:active{cursor:grabbing}
+  .fish{position:absolute;font-size:28px;animation:swim 9s linear infinite;opacity:.9}
+  @keyframes swim{from{transform:translateX(-80px)}to{transform:translateX(calc(100vw + 80px))}}
+  .bottomControls{position:absolute;bottom:12vh;left:0;right:0;height:12vh;display:flex;align-items:center;justify-content:center;gap:22px}
+  .control{background:white;color:#333;border:none;border-radius:8px;padding:16px 24px;font-size:20px;cursor:pointer}
+  .control.yellow{background:var(--yellow)} .control.blue{background:#3ba4ff;color:#fff}
+  .modal{display:none;position:absolute;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:10}
+  .modal-card{width:min(760px,90vw);background:rgba(8,80,145,.92);border-radius:22px;padding:30px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+  .modal-card h2{color:#b8ff4d;font-size:38px;margin:0 0 10px}
+  .modal-card p{font-size:22px}
+  .answerBox{width:100%;font-size:28px;padding:18px;border-radius:14px;border:3px solid #9ce8ff;text-align:center;margin:16px 0}
+  .check{background:var(--green);color:white;border:none;border-radius:10px;padding:16px 40px;font-size:24px;font-weight:bold;cursor:pointer}
+  .feedback{font-size:24px;margin-top:14px;min-height:32px;font-weight:bold}.correct{color:#a9ff70}.wrong{color:#ffd15f}
+</style>
+</head>
+<body>
+<section class="setup" id="setup">
+  <div class="setup-card">
+    <h1>🌊 Scramble Setup</h1>
+    <textarea id="sentences">Will there be more apartments in the city?
+Will you work in a big company?
+Will your family visit you in your apartment?
+Will students go to university online?
+Will robots help people in factories?
+Will you watch games in a stadium?
+Will there be a gym near your home?
+Will you work in an office with many people?</textarea>
+    <div class="setup-row">
+      <div><label>Teams:</label><select id="teamCount"><option>2</option><option selected>4</option><option>6</option></select></div>
+      <div><label>Timer (sec):</label><input id="timerInput" type="number" value="20" min="5" max="120"></div>
+    </div>
+    <button class="btn start" onclick="startGame()">Start Game 🐠</button>
+    <button class="btn link" onclick="generateLink()">Generate Shareable Link 🔗</button>
+    <div class="small-note">Game name: <b>FishingWordsWithChrisTmas</b></div>
+  </div>
+</section>
+<section class="game" id="game">
+  <div class="topbar" id="teams"></div><div class="title">OCEAN SENTENCE SCRAMBLE</div>
+  <div class="credit">FishingWordsWithChrisTmas</div><div class="timerCircle" id="timer">20</div>
+  <div class="ocean" id="ocean"></div>
+  <div class="bottomControls"><button class="control" onclick="resetRound()">Reset</button><button class="control yellow" onclick="showTypeBox()">Skip to Typing</button><button class="control blue" onclick="nextRound()">Next Round ➜</button></div>
+  <div class="modal" id="modal"><div class="modal-card"><h2>👉 Time is over!</h2><p>Now write the correct sentence in the box provided.</p><input class="answerBox" id="answer" placeholder="Type sentence here..."><button class="check" onclick="checkAnswer()">Check Answer</button><div class="feedback" id="feedback"></div></div></div>
+</section>
+<script>
+let sentences=[],round=0,teams=4,currentTeam=0,scores=[],timerLength=20,timeLeft=20,countdown=null,wordEls=[],currentSentence="";
+(function loadFromUrl(){const p=new URLSearchParams(location.search),s=p.get("s"),t=p.get("t"),n=p.get("n");if(s)document.getElementById("sentences").value=decodeURIComponent(s);if(t)document.getElementById("timerInput").value=t;if(n)document.getElementById("teamCount").value=n;})();
+function generateLink(){const text=encodeURIComponent(document.getElementById("sentences").value.trim()),t=document.getElementById("timerInput").value,n=document.getElementById("teamCount").value,url=location.origin+location.pathname+"?s="+text+"&t="+t+"&n="+n;navigator.clipboard&&navigator.clipboard.writeText(url);history.replaceState(null,"",url);alert("Shareable link copied. You can also copy it from the address bar.");}
+function startGame(){sentences=document.getElementById("sentences").value.split("\n").map(x=>x.trim()).filter(Boolean);if(!sentences.length){alert("Please type at least one sentence.");return}teams=Number(document.getElementById("teamCount").value);timerLength=Number(document.getElementById("timerInput").value);scores=Array(teams).fill(0);round=0;currentTeam=0;document.getElementById("setup").style.display="none";document.getElementById("game").style.display="block";makeTeams();makeFish();loadRound();}
+function makeTeams(){const box=document.getElementById("teams");box.innerHTML="";for(let i=0;i<teams;i++){const d=document.createElement("div");d.className="team"+(i===currentTeam?" active":"");d.innerHTML=`<div>TEAM ${i+1}</div><div class="score" id="score${i}">0</div><button class="scorebtn" onclick="addScore(${i},-10)">-</button><button class="scorebtn" onclick="addScore(${i},10)">+</button>`;box.appendChild(d)}}
+function addScore(i,n){scores[i]+=n;document.getElementById("score"+i).textContent=scores[i]}
+function updateActiveTeam(){document.querySelectorAll(".team").forEach((el,i)=>el.classList.toggle("active",i===currentTeam))}
+function makeFish(){const ocean=document.getElementById("ocean");for(let i=0;i<8;i++){const f=document.createElement("div");f.className="fish";f.textContent=["🐠","🐟","🐡","🦑"][i%4];f.style.top=(10+Math.random()*70)+"%";f.style.left=(-100-Math.random()*500)+"px";f.style.animationDelay=(-Math.random()*9)+"s";f.style.animationDuration=(7+Math.random()*7)+"s";ocean.appendChild(f)}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function loadRound(){clearInterval(countdown);document.getElementById("modal").style.display="none";document.getElementById("answer").value="";document.getElementById("feedback").textContent="";const ocean=document.getElementById("ocean");wordEls.forEach(w=>w.remove());wordEls=[];currentSentence=sentences[round%sentences.length];const words=shuffle(currentSentence.replace(/[?!.]/g,"").split(/\s+/)),rect=ocean.getBoundingClientRect();words.forEach(word=>{const el=document.createElement("div");el.className="word";el.textContent=word;el.style.left=(30+Math.random()*Math.max(50,rect.width-220))+"px";el.style.top=(30+Math.random()*Math.max(50,rect.height-120))+"px";ocean.appendChild(el);wordEls.push(el);makeDraggable(el)});timeLeft=timerLength;document.getElementById("timer").textContent=timeLeft;countdown=setInterval(()=>{timeLeft--;document.getElementById("timer").textContent=timeLeft;if(timeLeft<=0)showTypeBox()},1000);updateActiveTeam();}
+function makeDraggable(el){let ox=0,oy=0,drag=false;function down(e){drag=true;const p=e.touches?e.touches[0]:e;ox=p.clientX-el.offsetLeft;oy=p.clientY-el.offsetTop;el.style.zIndex=5}function move(e){if(!drag)return;const p=e.touches?e.touches[0]:e,o=document.getElementById("ocean").getBoundingClientRect();let x=p.clientX-o.left-ox,y=p.clientY-o.top-oy;x=Math.max(0,Math.min(x,o.width-el.offsetWidth));y=Math.max(0,Math.min(y,o.height-el.offsetHeight));el.style.left=x+"px";el.style.top=y+"px"}function up(){drag=false;el.style.zIndex=1}el.addEventListener("mousedown",down);document.addEventListener("mousemove",move);document.addEventListener("mouseup",up);el.addEventListener("touchstart",down);document.addEventListener("touchmove",move,{passive:false});document.addEventListener("touchend",up)}
+function showTypeBox(){clearInterval(countdown);document.getElementById("modal").style.display="flex";document.getElementById("answer").focus()}
+function normalize(s){return s.toLowerCase().replace(/[?!.]/g,"").replace(/\s+/g," ").trim()}
+function checkAnswer(){const ans=document.getElementById("answer").value,fb=document.getElementById("feedback");if(normalize(ans)===normalize(currentSentence)){fb.className="feedback correct";fb.textContent="Correct! +10 points";addScore(currentTeam,10)}else{fb.className="feedback wrong";fb.textContent="Try again. Answer: "+currentSentence}}
+function nextRound(){clearInterval(countdown);round++;currentTeam=(currentTeam+1)%teams;loadRound()}
+function resetRound(){loadRound()}
+</script>
+</body>
+</html>
